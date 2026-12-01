@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nova AI Workspace</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+    body { display: flex; height: 100vh; background: #f4f6fb; overflow: hidden; }
+    
+    /* Sidebar */
+    #sidebar {
+      width: 270px; background: linear-gradient(170deg, #101b38, #111827, #1b2850);
+      padding: 28px 20px; color: white; display: flex; flex-direction: column; border-right: 1px solid #29354f;
+    }
+    .brand { font-size: 26px; font-weight: 800; letter-spacing: -0.5px; }
+    .brand-sub { font-size: 12px; color: #afbedb; margin-top: 6px; line-height: 1.6; }
+    .section-label { margin-top: 26px; margin-bottom: 10px; color: #aab8d8; font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
+    .side-btn {
+      background: rgba(255,255,255,0.07); color: #f1f5ff; border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 12px; padding: 12px 14px; font-size: 13px; text-align: left; font-weight: 600;
+      cursor: pointer; margin-bottom: 8px; transition: 0.2s;
+    }
+    .side-btn:hover { background: rgba(110,120,255,0.24); border-color: #7c8ef5; }
+    .badge { margin-top: auto; padding: 14px; border-radius: 12px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); font-size: 12px; color: #c5d1e9; }
+
+    /* Workspace */
+    #workspace {
+      flex: 1; display: flex; flex-direction: column; padding: 22px 30px;
+      background: radial-gradient(circle at top right, #e6e8ff, transparent 35%), linear-gradient(135deg, #f8f9fd, #eef2fa);
+    }
+    .header-title { font-size: 28px; font-weight: 800; color: #172347; letter-spacing: -0.5px; }
+    .header-sub { color: #71809a; font-size: 13px; margin-top: 4px; margin-bottom: 16px; }
+    .dot { display: inline-block; width: 9px; height: 9px; background: #18b885; border-radius: 50%; margin-right: 6px; }
+
+    /* Chat Window */
+    #chat-window {
+      flex: 1; background: white; border: 1px solid #e1e7f2; border-radius: 20px;
+      padding: 24px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px;
+      box-shadow: 0 15px 45px rgba(24,40,78,0.07);
+    }
+    .msg { max-width: 78%; padding: 14px 18px; border-radius: 16px; font-size: 14px; line-height: 1.6; white-space: pre-wrap; }
+    .msg.user { align-self: flex-end; background: #4f46e5; color: white; border-bottom-right-radius: 4px; }
+    .msg.assistant { align-self: flex-start; background: #f1f5f9; color: #1e293b; border-bottom-left-radius: 4px; }
+    .msg.assistant pre { background: #1e293b; color: #f8fafc; padding: 12px; border-radius: 8px; overflow-x: auto; margin: 8px 0; font-family: monospace; }
+    .msg.assistant code { font-family: monospace; background: rgba(0,0,0,0.06); padding: 2px 4px; border-radius: 4px; }
+    .msg.assistant pre code { background: transparent; padding: 0; }
+
+    /* Composer */
+    #composer {
+      display: flex; gap: 10px; background: white; padding: 12px; border-radius: 16px;
+      border: 1px solid #e2e8f0; margin-top: 14px; box-shadow: 0 7px 25px rgba(15,23,42,0.05);
+    }
+    #prompt-input { flex: 1; border: none; outline: none; font-size: 14px; resize: none; padding: 6px; }
+    #send-btn {
+      background: linear-gradient(135deg, #4f46e5, #2563eb); color: white; border: none;
+      border-radius: 12px; padding: 0 22px; font-weight: 700; cursor: pointer;
+    }
+    #send-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .caption { color: #8993a7; font-size: 11px; text-align: center; margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <div id="sidebar">
+    <div class="brand">✦ Nova AI</div>
+    <div class="brand-sub">Your intelligent workspace<br>Groq · LangChain · GPT-OSS 120B</div>
+    <div class="section-label">Conversation</div>
+    <button class="side-btn" onclick="clearChat()">＋ New Conversation</button>
+    <div class="section-label">Quick Prompts</div>
+    <button class="side-btn" onclick="setPrompt('Explain RAG with a practical example.')">✦ Explain RAG</button>
+    <button class="side-btn" onclick="setPrompt('Explain Agentic AI and its architecture.')">◈ Agentic AI</button>
+    <button class="side-btn" onclick="setPrompt('Write a FastAPI CRUD API using Python.')">⌘ FastAPI CRUD</button>
+    <button class="side-btn" onclick="setPrompt('Explain vector databases and similarity search.')">▣ Vector Databases</button>
+    <button class="side-btn" onclick="setPrompt('Build an AI chatbot architecture using LangChain.')">⚡ AI Chatbot</button>
+    <div class="badge"><b style="color:white;">Powered by Groq API</b></div>
+  </div>
+
+  <div id="workspace">
+    <div class="header-title">Your AI Workspace</div>
+    <div class="header-sub"><span class="dot"></span>Groq-powered assistant · Think, explore and build with AI</div>
+    <div id="chat-window"></div>
+    <div id="composer">
+      <textarea id="prompt-input" rows="2" placeholder="Ask anything — explain, create, debug or explore..."></textarea>
+      <button id="send-btn" onclick="sendMessage()">Send ↗</button>
+    </div>
+    <div class="caption">AI can make mistakes. Verify important information.</div>
+  </div>
+
+  <script>
+    let history = [];
+    const chatWindow = document.getElementById("chat-window");
+    const input = document.getElementById("prompt-input");
+    const sendBtn = document.getElementById("send-btn");
+
+    function setPrompt(text) { input.value = text; input.focus(); }
+    function clearChat() { history = []; chatWindow.innerHTML = ""; }
+
+    function formatBasicMarkdown(text) {
+      let escaped = text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      escaped = escaped.replace(/```([\s\S]*?)```/g, "<pre><code>$1</code></pre>");
+      escaped = escaped.replace(/`([^`]+)`/g, "<code>$1</code>");
+      escaped = escaped.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+      return escaped;
+    }
+
+    function appendBubble(role, text) {
+      const div = document.createElement("div");
+      div.className = `msg ${role}`;
+      div.innerHTML = role === "assistant" ? formatBasicMarkdown(text) : text.replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      chatWindow.appendChild(div);
+      chatWindow.scrollTop = chatWindow.scrollHeight;
+      return div;
+    }
+
+    async function sendMessage() {
+      const text = input.value.trim();
+      if (!text) return;
+
+      appendBubble("user", text);
+      input.value = "";
+      sendBtn.disabled = true;
+      const loadingBubble = appendBubble("assistant", "Thinking...");
+
+      try {
+        const res = await fetch("/api/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ message: text, history: history })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "API error");
+
+        loadingBubble.innerHTML = formatBasicMarkdown(data.reply);
+        history.push({ role: "user", content: text }, { role: "assistant", content: data.reply });
+      } catch (err) {
+        loadingBubble.innerHTML = `⚠️ Error: ${err.message}`;
+      } finally {
+        sendBtn.disabled = false;
+      }
+    }
+
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+    });
+  </script>
+</body>
+</html>
